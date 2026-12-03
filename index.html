@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#111827">
+  <title>Phone Remote</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      background: #111827;
+      color: #f9fafb;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      width: min(100%, 560px);
+      margin: 0 auto;
+      padding: 18px 16px 12px;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    header strong { font-size: 1.15rem; }
+    #status { color: #9ca3af; font-size: .85rem; }
+    #status[data-connected="true"] { color: #4ade80; }
+
+    .panel {
+      display: none;
+      flex: 1;
+      min-height: 280px;
+    }
+
+    .panel.active { display: flex; flex-direction: column; }
+
+    #touchpad {
+      flex: 1;
+      min-height: 240px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #374151;
+      border-radius: 20px;
+      background: #1f2937;
+      color: #9ca3af;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .mouse-buttons { display: flex; gap: 10px; margin-top: 12px; }
+
+    button, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid #374151;
+      border-radius: 12px;
+      background: #263244;
+      color: #f9fafb;
+      min-height: 48px;
+      padding: 10px 14px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:active, button.selected { background: #2563eb; border-color: #60a5fa; }
+    .mouse-buttons button { flex: 1; }
+
+    #text-entry {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      padding: 12px;
+      border: 1px solid #374151;
+      border-radius: 12px;
+      background: #1f2937;
+      color: #f9fafb;
+      font-size: 1rem;
+    }
+
+    .send-row { display: flex; gap: 10px; margin-top: 10px; }
+    .send-row button { min-width: 90px; }
+    .hint { margin: 10px 0 0; color: #9ca3af; font-size: .85rem; }
+
+    .key-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      align-content: start;
+    }
+
+    .key-grid button { min-height: 54px; }
+
+    nav {
+      position: sticky;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 12px max(16px, calc((100vw - 528px) / 2)) max(12px, env(safe-area-inset-bottom));
+      border-top: 1px solid #293445;
+      background: #111827;
+    }
+
+    nav button { min-height: 52px; padding: 8px 4px; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <strong>Phone Remote</strong>
+      <span id="status">Connecting...</span>
+    </header>
+
+    <section class="panel active" id="mouse-panel" aria-label="Touchpad">
+      <div id="touchpad">Touch and drag to move the mouse</div>
+      <div class="mouse-buttons">
+        <button type="button" data-click="left">Left click</button>
+        <button type="button" data-click="right">Right click</button>
+        <button type="button" data-scroll="1" aria-label="Scroll up">Scroll ↑</button>
+        <button type="button" data-scroll="-1" aria-label="Scroll down">Scroll ↓</button>
+      </div>
+    </section>
+
+    <section class="panel" id="keyboard-panel" aria-label="Keyboard">
+      <textarea id="text-entry" placeholder="Type here, then tap Send" aria-label="Text to type"></textarea>
+      <div class="send-row">
+        <button type="button" id="send-text">Send</button>
+        <button type="button" data-key="enter">Enter</button>
+        <button type="button" data-key="backspace">⌫</button>
+      </div>
+      <p class="hint">Text is typed on the connected computer.</p>
+    </section>
+
+    <section class="panel" id="buttons-panel" aria-label="Buttons">
+      <div class="key-grid">
+        <button type="button" data-key="volume_up">Volume +</button>
+        <button type="button" data-key="volume_down">Volume −</button>
+        <button type="button" data-key="volume_mute">Mute</button>
+        <button type="button" data-key="ctrl">Ctrl</button>
+        <button type="button" data-key="alt">Alt</button>
+        <button type="button" data-key="shift">Shift</button>
+        <button type="button" data-key="esc">Esc</button>
+        <button type="button" data-key="tab">Tab</button>
+        <button type="button" data-key="space">Space</button>
+        <button type="button" data-key="left">←</button>
+        <button type="button" data-key="up">↑</button>
+        <button type="button" data-key="right">→</button>
+        <button type="button" data-key="down">↓</button>
+        <button type="button" data-key="enter">Enter</button>
+        <button type="button" data-key="delete">Delete</button>
+      </div>
+      <p class="hint">Tap Ctrl, Alt, or Shift to latch it; tap again to turn it off.</p>
+    </section>
+  </main>
+
+  <nav aria-label="Remote controls">
+    <button type="button" class="selected" data-panel="mouse-panel" aria-current="page">Touchpad</button>
+    <button type="button" data-panel="keyboard-panel">Keyboard</button>
+    <button type="button" data-panel="buttons-panel">Buttons</button>
+  </nav>
+
+  <script>
+    const token = new URLSearchParams(location.search).get("token") || "";
+    const status = document.getElementById("status");
+    const keys = document.querySelector(".key-grid");
+    const modifiers = new Set(["ctrl", "alt", "shift"]);
+    const latchedModifiers = new Set();
+    let failures = 0;
+    let ws;
+
+    function setStatus(text, connected) {
+      status.textContent = text;
+      status.dataset.connected = String(Boolean(connected));
+    }
+
+    function send(payload) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(payload));
+      }
+    }
+
+    function sendKey(key, phase) {
+      send({ type: "key", key, phase });
+    }
+
+    document.querySelector("nav").addEventListener("click", event => {
+      const button = event.target.closest("button[data-panel]");
+      if (!button) return;
+      document.querySelectorAll("nav button").forEach(item => {
+        const selected = item === button;
+        item.classList.toggle("selected", selected);
+        if (selected) item.setAttribute("aria-current", "page");
+        else item.removeAttribute("aria-current");
+      });
+      document.querySelectorAll(".panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === button.dataset.panel);
+      });
+    });
+
+    const touchpad = document.getElementById("touchpad");
+    let pointer = null;
+    touchpad.addEventListener("pointerdown", event => {
+      touchpad.setPointerCapture(event.pointerId);
+      pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    });
+    touchpad.addEventListener("pointermove", event => {
+      if (!pointer || pointer.id !== event.pointerId) return;
+      const dx = Math.round((event.clientX - pointer.x) * 1.5);
+      const dy = Math.round((event.clientY - pointer.y) * 1.5);
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      if (dx || dy) send({ type: "move", dx, dy });
+    });
+    touchpad.addEventListener("pointerup", event => {
+      if (pointer && pointer.id === event.pointerId) pointer = null;
+    });
+    touchpad.addEventListener("pointercancel", () => { pointer = null; });
+
+    document.querySelector(".mouse-buttons").addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.click) send({ type: "click", button: button.dataset.click });
+      if (button.dataset.scroll) send({ type: "scroll", amount: Number(button.dataset.scroll) });
+    });
+
+    document.getElementById("send-text").addEventListener("click", () => {
+      const input = document.getElementById("text-entry");
+      if (input.value) {
+        send({ type: "text", text: input.value });
+        input.value = "";
+      }
+    });
+
+    document.querySelector("#keyboard-panel .send-row").addEventListener("click", event => {
+      const button = event.target.closest("button[data-key]");
+      if (button) sendKey(button.dataset.key, "tap");
+    });
+
+    keys.addEventListener("click", event => {
+      const button = event.target.closest("button[data-key]");
+      if (!button) return;
+      const key = button.dataset.key;
+      if (modifiers.has(key)) {
+        if (latchedModifiers.has(key)) {
+          latchedModifiers.delete(key);
+          sendKey(key, "up");
+          button.classList.remove("selected");
+          button.setAttribute("aria-pressed", "false");
+        } else {
+          latchedModifiers.add(key);
+          sendKey(key, "down");
+          button.classList.add("selected");
+          button.setAttribute("aria-pressed", "true");
+        }
+        return;
+      }
+      sendKey(key, "tap");
+      latchedModifiers.forEach(modifier => {
+        sendKey(modifier, "up");
+        latchedModifiers.delete(modifier);
+        const modifierButton = keys.querySelector(`[data-key="${modifier}"]`);
+        modifierButton.classList.remove("selected");
+        modifierButton.setAttribute("aria-pressed", "false");
+      });
+    });
+
+    function connect() {
+      const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${protocol}//${location.host}/ws?t=${encodeURIComponent(token)}`);
+
+      ws.onopen = () => {
+        failures = 0;
+        setStatus("Connected", true);
+      };
+      ws.onclose = () => {
+        failures += 1;
+        setStatus(failures > 3 ? "Cannot connect. Scan the QR code again." : "Reconnecting...", false);
+        setTimeout(connect, Math.min(1000 * failures, 4000));
+      };
+    }
+
+    connect();
+  </script>
+</body>
+</html>
